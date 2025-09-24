@@ -1,0 +1,104 @@
+@startuml Vente_Epicerie
+'title Diagramme d'état d'une vente
+title
+__**Cycle de vie de la Visite d'un Bénéficiaire**__
+<size:10><i>Version 21-04-2023</i></size>
+end title
+
+
+'note "Légende:\n\nUTILISATEUR = Utilisateur quelconque (authentifié) du laboratoire\nRESPONSABLE = Responsable d'un groupe métier ou thématique auquel est rattaché le matériel\nADMIN = Gestionnaire\nADMINPLUS = Gestionnaire avec des droits supplémentaires" as N1
+
+
+'On pouvait aussi utiliser _note_ au lieu de _legend_ mais ca se met tout en haut:'
+'(cf note dans http://plantuml.com/fr/class-diagram)'
+'note as N1'
+skinparam legendFontSize 11
+'legend left
+legend top left
+<u>Légende</u>:
+
+'Version: 15/10/19 (Etienne Pallier)
+
+RÔLES :
+- RB = Responsable Bénéficiaires
+- B = Bénéficiaire
+- A = Accueil
+- V = Vendeur
+- C = Caissier
+
+endlegend
+'end note'
+
+
+
+/'
+ *** ETATS ***
+'/
+
+state Initial #cyan
+Initial : B n'est pas pris en charge (pas arrivé)
+Initial : La Visite n'existe pas encore (pas créée)
+
+state "Absent" as Absent #red
+Absent : Absent non excusé
+
+state "Excusé" as Excuse #orange
+Excuse : Absent excusé 
+Excuse : (avec ou sans date de report)
+
+state "En attente vendeur (WAITING)" as EnAttente #cyan
+EnAttente : B attend que V le prenne en charge
+
+state "En cours (BUYING)" as EnCours #cyan
+EnCours : V prend en charge B
+EnCours : et note les achats
+
+state "Encaissement (PAYING)" as Encaissement #cyan
+Encaissement : B paye ses achats et
+Encaissement : rembourse ses dettes (si il y a)
+
+state "Vente Finie (PAID)" as Fini #cyan
+Fini : La vente est finie et payée
+
+hide empty description
+
+
+/'
+ *** TRANSITIONS ***
+'/
+
+[*] --> Initial
+'Initial --> [*] : Visite de B \nreportée
+Initial --> Absent : A (ou RB) note B absent (non excusé)\n <i>(ou bien le logiciel le note absent \n <i>automatiquement si la journée est passée \n <i>et qu'il n'est pas venu)
+Initial --> Excuse : A note B absent \n(directement excusé)
+Initial --> EnAttente : (B est arrivé)\n A lui associe un vendeur (V)
+
+'Absent -up-> Initial : A annule l'absence
+Absent --> Excuse : A excuse l'absence
+'Absent -up-> EnAttente : (TODO) A annule l'absence
+Absent --> EnAttente : (TODO) A annule l'absence
+Absent --> EnCours : (TODO) <i>RB annule \n <i>une absence passée
+
+Excuse --> Absent : (TODO) A dés-excuse l'absence
+Excuse --> Excuse : A excuse à nouveau \n (pour mettre/changer/supprimer \n une date de report)
+
+EnAttente -left-> Absent : A note B absent
+EnAttente --> EnAttente : A change \n le vendeur (V)
+EnAttente --> EnCours : V démarre la vente
+
+EnCours --> EnAttente : V annule la vente
+EnCours --> EnCours : V revient sur la vue Achats (édition) \n depuis la liste visites
+EnCours --> Encaissement : V valide les achats
+
+Encaissement --> EnCours : V (ou C) invalide les achats \n(B veut modifier ses articles)
+Encaissement --> Encaissement : V (ou C) revient sur la vue Achats \n(V en lecture, C en édition) \n depuis la liste visites
+Encaissement --> Fini : C valide le paiement
+
+Fini --> Encaissement : C invalide le paiement \n(B conteste le prix OU veut modifier ses articles)
+Fini -> Fini : C revient sur la vue Achats (lecture seule) \n depuis la liste visites
+
+Fini --> [*]
+Absent --> [*]
+Excuse --> [*]
+
+@enduml

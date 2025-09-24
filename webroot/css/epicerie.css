@@ -1,0 +1,12 @@
+.sub-form {
+    width: 90%;
+    margin-left: auto;
+}
+
+label, legend {
+    margin-bottom: 0;
+}
+
+.content-div .row {
+    place-content: center;
+}

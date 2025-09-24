@@ -1,0 +1,61 @@
+# see gitignore syntax: https://git-scm.com/docs/gitignore
+
+OLD/
+OLD/*
+*OLD.*
+
+# Fichiers persos
+/GIT_ADD.sh
+/HTTPD_PHP_CONFIG
+/__START__
+config/__HTTPD_PHP_CONFIG
+config/ENV.ovh.sh
+config/app_local.ovh.php
+*.php.BS5
+
+/.metadata/
+/vendor/
+/vendor*/
+#/config/app.php
+#/config/app_local.php
+/config/app_local.php*
+/config/ENV.sh*
+/tmp/*
+/logs/*.log*
+/.settings/
+
+.DS_Store
+# meme chose que
+#**/.DS_Store
+
+#
+# composer
+#
+# On ne versionne QUE composer.json
+/composer.json.*
+# On ne versionne NI composer.lock NI aucune copie de ce fichier 
+/composer.lock
+/composer.lock*
+#composer.lock.*
+*.ORIG
+#old/
+
+#
+# webroot/
+#
+# - liens (ou dossiers) auto-installed par cakephp avec "bin/cake plugin assets symlink"
+# - PAS bootstrap_u_i car on a fait une copie directe des fichiers
+/webroot/perPageSelect
+/webroot/bootstrap_u_i
+/webroot/debug_kit
+/webroot/crud_view
+#/webroot/dompdf
+# Anciennes versions de webroot
+#webroot.*
+#webroot/test
+
+
+.phpunit.result.cache
+
+
+/templates/layout/BOOTSTRAP_UI_EXAMPLE_LAYOUTS*

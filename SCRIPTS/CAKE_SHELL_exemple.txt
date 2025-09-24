@@ -1,0 +1,61 @@
+$f = Cake\ORM\TableRegistry::getTableLocator()->get('Familles');
+
+// - Les familles avec tous leurs contrats
+$q = $f->find()->contain('Contrats')->all();
+// seulement la première famille
+$q = $f->find()->contain('Contrats')->first();
+// seulement la dernière famille
+>>> $q = $f->find()->contain('Contrats')->last();
+
+# Revoir la valeur de $q :
+>>> $q
+
+
+
+// - Les familles avec tous leurs contrats, mais seulement certains champs de contrats affichés
+>>> $q = $f->find()->contain('Contrats', 
+				function ($q) { return $q
+					->select(['id', 'famille_id', 'date_debut', 'date_fin', 'recurrence']);
+				}
+);
+// tous
+>>> $q->all();
+// seulement la famille 215 (qui a 3 contrats)
+>>> $q->where(['id' => 215])->first();
+
+
+// - Les familles avec tous leurs contrats, triés du plus récent au plus ancien
+>>> $q = $f->find()->contain([
+	'Contrats' => [
+   		'sort' => ['Contrats.date_fin' => 'DESC']
+	]
+]);
+// seulement la famille 215 (qui a 3 contrats)
+>>> $q->where(['id' => 215])->first();
+
+
+// - Les familles avec tous leurs contrats, triés du plus récent au plus ancien
+>>> $q = $f->find()->contain([
+	'Contrats' => [
+   		'sort' => ['Contrats.date_fin' => 'DESC']
+	]
+]);
+
+
+// - Les familles avec SEULEMENT le contrat le plus récent (celui dont date fin est la plus recente)
+>>> $query = $f->find()->contain([
+    'Contrats' => [
+            // inutile de changer la strategie
+			//'strategy' => 'select',
+            'queryBuilder' => function ($q) {
+                return $q->order(['Contrats.date_fin' =>'DESC'])->limit(1);
+            }
+    ]
+]);
+// NB: si on remplace DESC par ASC on obtient le contrat le plus ancien
+// Seulement la famille 215 (qui a 3 contrats) => n'affiche QUE le contrat le plus récent, soit le 240 (date fin 2021-06-01)
+>>> $query->where(['id' => 215])->first();
+
+
+
+>>> exit

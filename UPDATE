@@ -1,0 +1,2 @@
+cd install/
+./update.sh $1

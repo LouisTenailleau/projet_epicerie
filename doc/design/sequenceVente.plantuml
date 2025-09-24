@@ -1,0 +1,93 @@
+@startuml Diagramme de sequence - Vente
+title Epicerie - Diagramme de sequence d'une visite
+actor Beneficiaire as B
+actor Accueil as A
+participant "Interface Accueil" as IA
+actor Vendeur as V
+participant "Interface Vendeur" as IV
+actor Caissier as C
+participant "Interface Caissier" as IC
+
+autonumber "<b>A0"
+IA -> A : Affiche la liste des visites attendues pour la permanence
+B -> A : Arrive à l'épicerie
+A -> IA : Associe le bénéficiaire à un vendeur
+IA -> IA : Etat de la visite : "En attente"
+IA -> A : Affiche le bénéficiaire "En attente"
+
+autonumber "<b>V0"
+IV -> V : Affiche les ventes auquelles le vendeur est associé
+V -> B : Prise en charge
+V -> IV : Clique sur la ligne du bénéficiaire pour accéder à sa fiche achats
+IV -> IV : Etat de la visite : "En cours"
+IV -> V : Redirige vers la vue modification des achats (mode édition)
+loop Le bénéficiaire veut ajouter/retirer des articles
+    B -> V : Demande l'ajout / le retrait d'un article
+    V -> IV : Ajouter / Retirer l'article
+    IV -> IV : Recalcule le montant total et sauvegarde
+    IV -> V : Affiche la nouvelle liste d'achats avec le nouveau total
+    alt Le bénéficiaire a fini ses achats
+        B -> V : Demande de payer
+        V -> IV : Valide les achats 
+        IV -> IV : Etat de la visite : "Encaissement"
+        IV -> V : Redirige vers la liste des visites
+        alt Le bénéficiaire veut modifier ses articles
+            V -> IV : Clique sur la ligne du bénéficiaire pour accéder à sa fiche achats
+            IV -> V : Redirige vers la fiche achat (mode lecture seule)
+            V -> IV : Invalide les achats
+            IV -> IV : Etat de la vente : "En cours"
+            IV -> V : Redirige vers la vue des achats (mode édition)
+            ref over B, IV
+                Modification des articles (retour à V6)
+            end ref
+        end
+        V -> B : Accompagne vers le caissier
+    end
+end
+
+autonumber "<b>C0"
+IC -> C : Affiche les visites à encaisser
+B -> C : Le bénéficiaire se présente pour régler ses achats
+C -> IC : Clique sur la ligne du benef pour accéder à sa fiche achats (en mode édition sur la partie paiement)
+IC -> C : Affiche le montant des achats et le montant de la dette (si il y a)
+IC -> C : Propose les différents moyens de paiement disponibles
+C -> B : Propose les différents moyens de paiement et le total au bénéficiaire
+alt Le bénéficiaire veut modifier ses achats
+    B -> C : Demande de rajoutter/supprimer des articles
+    C -> IC : Invalide les achats
+    IC -> IC : Etat de la visite : "En cours"
+    IC -> C : Redirige vers la liste des visites
+    V -> B : Prise en charge
+    ref over B, IV
+        Modification des achats (retour à V2)
+    end ref
+end
+B -> C : Paye ses achats (et la dette si il y a) avec un/différents moyen(s) de paiement(s)
+C -> IC : Renseigne les différents moyens de paiement utilisés et valide
+IC -> IC : Etat de la visite : "Finie"
+IC -> C : Redirige vers la liste des visites
+
+alt Le Bénéficiaire n'est pas d'accord avec le montant payé
+    B -> C : Conteste la vente
+    C -> IC : Clique sur ligne du benef pour accéder à fiche achats
+    IC --> C : Affichage des achats (lecture seule)
+    C -> IC : Invalide le paiement (clic sur "Invalider paiement")
+    IC -> IC : Etat visite : "Encaissement" \n(vue en mode édition)
+    ref over B, IC
+        Recalcul du montant des achats et Paiement/Remboursement de la différence (retour à C6)
+    end ref
+end
+alt Le bénéficiaire veut modifier ses achats
+    B -> C : Demande de rajoutter/supprimer des articles
+    C -> IC : Clique sur ligne du bénéficiaire pour accéder à fiche achats
+    IC --> C : Affichage des achats (lecture seule)
+    C -> IC : Invalide les achats et le paiement (clic sur "Invalider achats et paiement")
+    IC -> IC : Etat de la visite : "En cours"
+    IC -> C : Redirige vers la liste des visites
+    V -> B : Prise en charge
+    ref over B, IV
+        Modification des achats (retour à V2)
+    end ref
+end
+
+@enduml

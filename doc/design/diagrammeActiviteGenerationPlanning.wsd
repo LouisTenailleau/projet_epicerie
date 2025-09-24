@@ -1,0 +1,39 @@
+@startuml Diagramme Activite
+start
+
+if ($dateInit n'est pas renseignée) then (Oui)
+    :Récupère l'objet PlanningPermanence le plus loin;
+else (Non)
+endif
+:Récupérer les différentes Permanences enregistrées;
+:Création d'une array qui regroupe les Permanences par nom;
+:Pour chaque jour de permanence (nom), on recherche l'objet PlanningPermanence qui précède les nouvelles données à générer;
+repeat
+if ($dateInit est un mardi, jeudi ou vendredi) then (Oui)
+    :Récupération de l'objet PlanningPermanence associé à la date $dateInit;
+    if (L'objet n'existe pas ou la date est associée à une permanence) then (Oui)
+        :Création d'un nouvel objet PlanningPermanence;
+        :On associe la date $dateInit à l'objet crée;
+        switch (Jour de la semaine de $dateInit)
+            case (Mardi)
+                :On récupère la prochaine permanence mardi à associer grâce au pointeur;
+                :On associe la permanence à notre objet;
+                :On change le pointeur de permanence (fonction switch);
+            case (Vendredi)
+                :On récupère la prochaine permanence vendredi à associer grâce au pointeur;
+                :On associe la permanence à notre objet;
+                :On change le pointeur de permanence (fonction switch);
+            case (Samedi)
+                :On récupère la prochaine permanence samedi à associer grâce au pointeur;
+                :On associe la permanence à notre objet;
+                :On change le pointeur de permanence (fonction switch);
+            case (Autre)
+        endswitch
+        :Sauvegarde de l'objet en base de données;
+    endif
+else (Non)
+endif
+repeat while ($dateInit <= $dateFin)
+
+stop
+@enduml

@@ -1,0 +1,566 @@
+TODO LIST : https://docs.google.com/document/d/1kzY3BSo3bBsn-9KS2zBsVJVfEcCMMGGcE73zK_uVOxk/edit#heading=h.9y84fomnfxy7
+
+
+=======
+TODO: 
+	- Passer OVH en php 8
+	- CA : plus de sol-violette à partir de mars (dernier = le 7/2/23)
+	- CA : améliorer pour qu'on puisse aller direct sur Rapports/epicerie sans erreur de POST
+	- Permanence : mieux gérer les permanences non gérées avec le logiciel (avant le 17/6/22) 
+		=> Pb : ne pas marquer les gens "absent" comme c'est le cas actuellement !!!
+		=> Solution :
+			=> Solution1 : marquer le 17/6/22 comme point de départ du soft, et empêcher d'aller AVANT cette date, et ne pas tenir compte des données qui sont AVANT cette date
+			=> Solution2 en 2 points : 
+				- ne pas marquer absent quand AUCUNE personne présente
+				ET
+				- si TOUTES les personnes sont déjà marquées absentes => supprimer leur visite (retour à l'état initial)
+	- Augmenter le nb de roles possibles par personne => j'aimerais pouvoir tester plus de roles différents
+	- Effort à long terme : sortir des vues (templates) tous les traitements qui relèvent du controleur
+		=> objectif : avoir des vues les plus simples possibles, qui sont sans intelligence, et ne font que de l'affichage, pas de traitement
+	- page RGPD : cf https://www.lecgs-gestion.org/Default.aspx
+
+
+
+
+
+=======
+	- Tester les nouveautés PHP 8 !!! : https://stitcher.io/blog/new-in-php-8
+		- Voir aussi : 
+			https://stitcher.io/blog/new-in-php-81
+			https://stitcher.io/blog/new-in-php-82
+			https://www.php.net/releases/8.2/en.php
+
+		
+		- nullsafe operator, null coalescing operator => on method calls
+			$dateAsString = $booking->getStartDate()?->asDateTimeString();
+		
+		- Named arguments :
+			function foo(string $a, string $b, ?string $c = null, ?string $d = null) { /* … */ }
+			foo(b: 'value b', a: 'value a', d: 'value d',);
+		
+		- Match expression (big brother of switch expression: match can return values, doesn't require break statements, can combine conditions, uses strict type comparisons and doesn't do any type coercion.
+			$result = match($input) {
+				0 => "hello",
+				'1', '2', '3' => "world",
+			};
+		
+		- Constructor property promotion (équivalent à python @dataclass)
+			Instead of doing this:
+			class Money 
+			{
+				public Currency $currency;
+				public int $amount;
+				public function __construct(
+					Currency $currency,
+					int $amount,
+				) {
+					$this->currency = $currency;
+					$this->amount = $amount;
+				}
+			}
+			You can now do this:
+			class Money 
+			{
+				public function __construct(
+					public Currency $currency,
+					public int $amount,
+				) {}
+			}			
+
+		- New static return type
+			class Foo
+			{
+				public function test(): static
+				{
+					return new static();
+				}
+			}
+
+		- "mixed" type
+			function bar(): mixed {}
+
+		- Throw expression
+			$triggerError = fn () => throw new MyError();
+			$foo = $bar['offset'] ?? throw new OffsetDoesNotExist('offset');
+
+		- Allowing ::class on objects
+			$foo = new Foo();
+			var_dump($foo::class); # => equivalent à get_class($foo)
+
+		- str_contains() function => à utiliser à la place de strpos()
+			Instead of doing this:
+				if (strpos('string with lots of words', 'words') !== false) { /* … */ }
+			You can now do this :
+				if (str_contains('string with lots of words', 'words')) { /* … */ }
+
+		- str_starts_with() and str_ends_with()
+			str_starts_with('haystack', 'hay'); // true
+			str_ends_with('haystack', 'stack'); // true
+
+		- The @ operator no longer silences fatal errors
+			It's possible that this change might reveal errors that again were hidden before PHP 8. 
+			Make sure to set display_errors=Off on your production servers!
+
+		- Default error reporting level
+			It's now E_ALL instead of everything but E_NOTICE and E_DEPRECATED. This means that many errors might pop up which were previously silently ignored, though probably already existent before PHP 8
+
+		- Default PDO error mode
+			The current default error mode for PDO is silent. This means that when an SQL error occurs, no errors or warnings may be emitted and no exceptions thrown unless the developer implements their own explicit error handling. This RFC changes the default error will change to PDO::ERRMODE_EXCEPTION in PHP 8
+
+-------
+10/04/2024 (AK) v1.1.3
+	- App RDV : - correction orthographe + formatage du téléphone avec en séparant tous les deux chiffres avec des '.'
+
+-------
+09/04/2024 (AK) v1.1.2
+	- App RDV : - changement systeme liste noire
+	- update pour ergonomie
+
+-------
+09/04/2024 (AK) v1.1.1
+	- Nouvelle application RDV (Ahmad Khalil)
+	- update pour ergonomie
+
+-------
+21/01/2024 (EP) v1.0.5
+	- Liste Bénéficiaires au format UDAF avec code lettre pour la situation famille
+	- Bugfix nb enfants total (= min + maj)
+
+-------
+19/01/2024 (EP) v1.0.4
+	- Liste Bénéficiaires au format MT31 (défaut) ou UDAF
+	- Liste UDAF avec ou sans lien vers fiche famille
+	- Liste Membres&Bénévoles au format MT31 (défaut, avec liens), avec liens ou UDAF (sans liens)
+
+-------
+18/01/2024 (EP) v1.0.3
+	- Renommé "famille" en "foyer"
+	- Nouveau filtre "Etudiants" sur liste bénéficiaires
+	- Liste bénéficiaires format UDAF ok (uniquement les actifs de l'année passée)
+
+-------
+15/01/2024 (EP) v1.0.2
+	- Ajout champs situation famille et pro sur liste bénéficiares
+
+-------
+09/01/2024 (EP) v1.0.1
+	- (en cours) Ajout Nouvelle liste bénéficiaires au format UDAF (UNAF) => pas encore finalisée
+	- Ajout nouveaux champs "situation famille" et "situation pro" pour une personne (pour UDAF)
+
+-------
+03/07/2023 (EP) v0.9.42
+	- Amélioration de la Suspension (temporaire) de contrat : on peut maintenant donner une date début (obligatoire) et une date de fin (par défaut "jamais")
+	- Ajout d'un filtre "contrats suspendus (actifs)" sur la liste bénéficiaires
+
+-------
+01/07/2023 (LT) v0.9.41
+	- Bugfix planning annuel
+
+-------
+21/06/2023 (EP) v0.9.40
+	- Optimisation requete selection familles actives (factorisation code redondant)
+	- Bugfix suspension (temporaire) de contrat : 
+		=> Si le contrat d'une personne est suspendu, on doit quand même pouvoir la voir dans la liste des anciennes permanences où elle a fait des achats (ou bien a été déclarée absente)
+
+-------
+20/06/2023 (EP) v0.9.39
+	- Amélioration règle canEditPaiements dans EpicerieVisitePolicy.php : Etat::Encaissement OU Etat::Finished
+	- Autorisation exceptionnelle d'un paiement avec report de dette (ou même augmentation de la dette) pour RB (RB peut outrepasser la règle générale)
+	- Ajout de la possibilité de suspendre un contrat (temporairement) (phase 2 sur 2)
+	- !!! ATTENTION, BD MODIFIÉE !!!
+
+-------
+12/06/2023 (EP) v0.9.38
+	- Liste permanence en NOIR (et non pas gris ou noir pâle qu'on ne lisait pas bien)
+
+-------
+19/05/2023 (EP) v0.9.37
+	- Autoriser Excuser même quand il n'y a plus de date de report disponible
+
+-------
+19/05/2023 (EP) v0.9.36
+	- RAC & CA : amélioration prev/next date de fin => on set par défaut toujours le dernier jour du mois
+	- (T) toute première utilisation de fonctions PHP8-only (strpos => str_contains ou str_starts_with ou str_ends_with)
+		=> permet de s'assurer qu'on est bien en train d'utiliser php 8 !!
+
+-------
+17/05/2023 (EP) v0.9.35
+	- Passage de l'hébergement maintendue31.ovh de PHP 7.4 à 8.2
+
+-------
+17/05/2023 (EP) v0.9.35
+	- RAC et CA : Les stats ne peuvent être faites que sur le PASSÉ => on empêche donc de saisir une période qui atteint le présent ou le futur
+		=> on évite aussi le présent car si la journée présente n'est pas finie ça pose 2 pb : 
+			- (RAC et CA) ça fausse les stats
+			- (CA only) on ne connait pas le nb de familles attendues car c'est calculé à partir du nb de visites et en début de journées le nb de visites est nul...
+
+-------
+16/05/2023 (EP) v0.9.34
+	- Update CHANGELOG : complétion du contenu, remise en forme, nettoyage
+	- 10 roles max au lieu de 5
+
+-------
+15/05/2023 (EP) v0.9.33
+	- Nouvelle page qui affiche ce fichier CHANGELOG (voir dans menu général "Configuration/Changements")
+	- Boutons "Envoyer mail à la liste" pour bénévoles ET bénéficiaires => en bleu
+	- Boutons ajout bénévole ou bénéficiaire => en rouge
+	- Version logiciel => lien vers CHANGELOG
+	- (T) Updated deprecated methods
+	- (T) Typage des paramètres des nouvelles fonctions
+
+-------
+15/05/2023 (EP) v0.9.32
+	- Liste bénévoles : ajout de la mailing list des personnes sélectionnées (mailto)
+	- Liste bénéficiaires : ajout de la mailing list des personnes sélectionnées (mailto)
+
+-------
+14/05/2023 (EP) v0.9.31
+	- RAC et CA : Factorisation de la selection des dates (+prev/next) => on évite la redondance !!
+
+-------
+14/05/2023 (EP) v0.9.30
+	- Chiffre d'Affaires mensuel : 
+		- Boutons prev/next pour passer à la période précédente ou suivante
+
+-------
+13/05/2023 (EP) v0.9.29
+	- Chiffre d'Affaires mensuel : 
+		- réorganisation avec tous les totaux et moyennes en haut du tableau
+		- fonctions pour chaque section du tableau (plus lisible)
+
+-------
+10/05/2023 (EP) v0.9.28
+	- Chiffre d'Affaires mensuel : 
+		- amélioration affichage : total au début, chq CA (+ nombre)...
+		- ajout taux présence (%) par type de permanence (et moyenne générale sur toutes les permanences)
+		- ajout lien vers chaque permanence
+		- colorisation permanences et présences
+		- on ne tient plus compte des permanences "vides" (0 présent, anviennes permanences non traitées avec le soft, avant le 17/06/2022)
+		- ajout nb permanences (total et par type)
+		- bugfix dette en rouge
+		- bugfix dette : ne doit pas être retranchée, mais non comptabilisée (ou au pire ajoutée)
+		- refactorisation $perm->getColored
+
+-------
+03/05/2023 (EP) v0.9.26
+	- Rapport d'activité mensuel : ajout répartition par personne et par sexe pour les visites
+	- Rapport d'activité mensuel : ajout répartition par personne et par âge
+	- Bugfix le problème des familles qui sont à la fois dans colis et dans achats (on ne les compte désormais qu'1 seule fois, dans colis)
+
+-------
+02/05/2023 (EP) v0.9.24
+	- Rapport d'activité mensuel : réorganisation complète (v1) pour plus de lisibilité et justesse => sous la forme d'un tableau de synthèse
+
+-------
+01/05/2023 (EP) v0.9.23
+	- Rapport d'activité mensuel : ajout du % de présents
+	- Permanence : Nombre d'absences en rouge si >= 3 et refactorisation du code de calcul
+
+-------
+29/04/2023 (EP) v0.9.23
+	- Ajout du % de présents sur la permanence
+
+-------
+26/04/2023 (EP) v0.9.22
+	- Limitation de l'action (bouton) "Excuser" :
+		On doit limiter la possibilité de reporter une visite du passé OU une visite du futur (cette visite ne doit pas être trop loin dans le passé ou dans le futur)
+		Si J est le jour de la visite à reporter, on doit avoir la contrainte : 
+			[ Présent - 13 jours <= J <= Présent + 14 jours]
+			En dehors de cet intervalle, le bouton "Excuser" ne doit pas apparaitre (et l'action "absenceExcuse" doit être interdite)
+			Il est aussi inutile d'afficher le bouton si la liste des permanences de report est vide
+	- Limitation de la date à laquelle la visite peut être reportée : 
+		On ne doit pas pouvoir reporter à une date passée, mais seulement à une date du présent ou du futur (et un futur pas trop lointain).
+		Si J est le jour de la visite à reporter, la contrainte sur la date R de report est donc : 
+			- jour_report_min = max(Today,J-13)
+			- jour_report_max = J+13
+			- [ jour_report_min <= R <= jour_report_max ] - J
+			- ( -J => il faut exclure la date J, on ne peut pas reporter une visite à la date du jour de la visite elle-même...)
+	- (25/4) refactorisation des changements d'etat startVisite,absent,et absenceExcuse dans fonction generale changeStateFromTo
+	- (25/4) on garde en memoire le vendeur choisi dans startVisite (Démarrer)
+
+-------
+21/04/2023 (EP) v0.9.21
+	- Saisie nb absences autorisé jusqu'à 10 max
+
+-------
+20/04/2023 (EP) v0.9.20
+	- Tri des personnes de la famille (ppal puis conjoint, puis les autres par age décroissant)
+
+-------
+20/04/2023 (EP) v0.9.19
+	- Suppression des anciens logs (2022) car trop de logs (>22000) => liste logs trop longue à s'afficher
+	- Nouveau rôle "Secrétaire Bénévoles", augmenté rôle "Secrétaire Epicerie", plus personne n'a le rôle "Secrétaire" (qui serait un équivalent "Secr Bénévoles + Epicerie")
+
+-------
+19/04/2023 (EP) v0.9.18
+	- Report de permanence possible à une date antérieure à la permanence (tant que ça reste une date future) = "report anticipé"
+
+-------
+18/04/2023 (EP) v0.9.17
+	- Grosse refactorisation de la gestion des changements d'état d'une Visite
+		=> nouvelle fonction générique changeStateFromTo()
+	- bugfix annulerVente() => ne supprimait que le détail des achats, mais pas les totaux dans la visite (du coup en retournant sur la vente on retrouvait des totaux mais sans détail...)
+	- Affichage des textfield en respectant les sauts de ligne
+	- Updated state diagram (plantuml) pour le cycle de vie d'une Visite
+	- updated cycle de vie visite
+		- qd on annule "absent", on ne supprime plus la visite, mais on passe seulement à l'état "en attente" (ou directement à "en cours" si la modif est faite dans le passé)
+		- qd on annule "excusé", on passe en "absent" (non excusé)
+
+-------
+28/03/2023 (EP) v0.9.16.2
+	- Ajout des moyennes dans le tableau de rapport mensuel
+
+-------
+27/03/2023 (EP) v0.9.16.1
+	- Reformatage du tableau de rapport mensuel
+
+-------
+26/03/2023 (LT) v0.9.16
+	- ** NEW ** : Ajout d'un nouveau rapport permettant de visualiser les chiffres de l'épicerie par date de permanences.
+	- issue #36 résolue (complète)
+
+-------
+12/03/2023 (LT) v0.9.15
+	- ** NEW ** : Les vendeurs sont associés à plusieurs permanences afin que la liste des vendeurs affichée dans le menu épicerie 
+		lors de la séléction par l'utilisateur 'Acueil' soit plus simple à parcourir. 
+		La liste des vendeurs n'affiche plus les bénévoles n'étant plus bénévoles (date de sortie dépassée).
+	- nouvelle table permanences_utilisateurs (BD)
+	- issue #25 résolue (complète)
+
+-------
+07/03/2023 (EP) v0.9.14
+	- Interdiction des chq CA pour les nouveaux arrivants (par défaut)
+	- ajout champ is_allowed_chqca
+
+-------
+23/01/2023 (EP) v0.9.13.2
+	- cleanup & refactorisation Utilisateurs /view et /add_edit
+
+-------
+22/01/2023 (EP) v0.9.13.1
+	- Ajout nouveaux statuts salarié, service civique, stagiaire
+	- Ajout nouveaux filtres pour les nouveaux statuts
+	
+-------
+21/01/2023 (EP) v0.9.12
+	- Déclaration "automagique" des absents pour toute absence dont la déclaration (par l'accueil) a été oubliée sur une perm passée.
+
+-------
+20/01/2023 (EP) v0.9.11.4
+	- Bugfix, amélioration, et refactorisation filtres bénévoles (hiérarchisation actifs/inactifs)
+	- Simplification filtre Anniversaires
+
+-------
+18/01/2023 (EP) v0.9.11.3
+	- Amélioration du nouveau filtre "anniversaires" sur liste bénévoles
+	=> tri correct en cas de mois consécutifs 11,12,1 ou 12,1,2
+	(grace a une feinte de sioux)
+
+-------
+17/01/2023 (EP) v0.9.11.2
+	- Ajout nouveau filtre "anniversaires" sur liste bénévoles
+	- Ajout "jour anniv" sur liste bénévoles
+
+-------
+16/01/2023 (EP) v0.9.10
+	- Ajout nationalité (famille)
+	- Affichage nationalité sur liste bénéficiaires (pour tri)
+
+-------
+15/01/2023 (EP) v0.9.8
+	- Ajout d'un nouveau "lien" => "parent" (parent à charge dans une famille)
+	- Membre famille (sexe homme/femme => genre H/F) ; age en année(s) et mois
+	- Amélioration composition famille sur permanence => composition A LA DATE DE LA PERMANENCE (pas à la date d'aujourd'hui)
+	=> Nouvelle fonction famille->getAdultesEnfants($atDate=null)
+
+-------
+13/01/2023 (EP) v0.9.7.5
+	- Amélioration Role view, type hints, ...
+
+-------
+11/01/2023 (EP) v0.9.7.4
+	- Amélioration policies, type hints, ...
+	- Check famille personnes edit/add renforcé
+
+-------
+10/01/2023 (EP) v0.9.7.3
+	- Amélioration policies, type hints, ...
+	- Check famille view/edit/add renforcés
+
+-------
+09/01/2023 (EP) v0.9.7.2
+	- Divers cleanup & refactorisation (rapports)
+	- Policies refactorisation avec usage de constantes (car très utilisées) : RB, RB_S, RB_P, et RB_S_P (définies dans GlobalPolicy)
+
+-------
+08/01/2023 (LT) v0.9.7.1
+	- Visite du jour :
+		Modification de la liste des permanences précédentes et suivantes (item n°26 de la doc)
+
+-------
+06/01/2023 (EP) v0.9.7
+	- GROS Bugfix du calcul de la "dette précédente" (dans le cas d'une visite du jour pas commencée)
+
+-------
+05/01/2023 (EP) v0.9.6
+	- Amélioration du controle paiement :
+		- "Trop payé" s'affiche si trop payé
+		- Interdiction d'augmenter la dette (mais on peut la reporter ou la diminuer)
+		- refactorisation du code (plus lisible et moins redondant)
+
+-------
+03/01/2023 (EP) v0.9.5
+	- (T) moved scripts to SCRIPTS/
+	- (T) added new script SET_DEBUG_MODE ON/OFF
+	- bugfix "Viste" => "Visite"
+	- bugfix couleur de date fin contrat sur liste permanence => ne doit pas être fonction de la date du jour, mais de la date de permanence
+	- début bugfix du cas où un contrat est fini AVANT la permanence et la personne est quand même invitée...
+
+-------
+02/01/2023 (EP) v0.9.4.1
+	- Bugfix Rappel de Dette, fonctionne désormais même si sur ANCIEN contrat (galère !)
+	- Bugfix liste des contrats => maintenant triée en ordre décroissant pour que le 1er soit le plus récent (lastContrat)
+	- (T) Premiers type hints ajoutés, yes, show must go on !
+	- (LT) Requete exécutée avec pma pour corriger le bug (désactivé vérif FK) :
+	update `epicerie_visites` set contrat_id=8421 where planning_permanence_date='2022-07-22' and contrat_id=8170;
+	update `achat_lignes` set contrat_id=8421 where contrat_id=8170 and date='2022-07-22';
+
+-------
+20/12/2022 (EP) v0.9.3
+	- Droit AS = CISP (pour Emilie)
+
+-------
+14/11/2022 (EP) v0.9.2
+	- Nouveau tarif colis à partir du 15/11/22 (et gestion de plusieurs changements de tarifs)
+	=> le prochain changement de tarif sera plus facile à gérer...
+
+-------
+08/09/2022 (EP) v0.9.1
+	- (toujours en cours, petit à petit) Afficher automatiquement les droits associés à chaque rôle (dans la vue détaillée de chaque rôle)
+	=> amelioration avec tooltips (au lieu de alert sur bouton)
+
+-------
+06/09/2022 (EP) v0.9.0
+	- Contrat exceptionnel (1 jour) => nouvelle case à cocher dans contrat, et nouvelle section à la fin de la liste visites
+	(nouvelle table contrat_types)
+
+-------
+05/09/2022 (EP) v0.8.9
+	- (pas fini, en cours, un peu compliqué et fastidieux) Afficher automatiquement les droits associés à chaque rôle (dans la vue détaillée de chaque rôle)
+
+-------
+01/09/2022 (EP) v0.8.8
+	- Bugfix ROLE nom long (“nom_visible”) : doit être obligatoire car c’est ce nom là qui est affiché ensuite (pas le nom court = “nom”)
+	- Ajout de nouveaux filtres pour les membres/bénévoles (et grosse refactorisation)
+
+-------
+31/08/2022 (EP) v0.8.7
+	- Début de gestion des Membres, en plus des Bénévoles
+	- "REPORT" (à la fin du nom) remplacé par "(REPORT)" pour plus de clarté
+	- SOLS/CHQ CA : enlever N/A (remplacer par VIDE)
+	- REMPLACER LE MOT EXCUSé par REPORTé LE 22/7/22 (plus clair) (cf Galichet le 15/7)
+	- Quand on édite une famille, on ne voit plus son nom => afficher le même en-tête que sur la vue consultation (view),exemple : “Famille : BELLATAF”
+
+-------
+12/08/2022 (EP) v0.8.6
+	- Meilleure gestion des SOL et Chq CA (autorisés et utilisés)
+
+-------
+10/08/2022 (EP) v0.8.5
+	- Meilleure gestion des rdv CISP
+
+-------
+10/08/2022 (EP) v0.8.4
+	- Le jour J du planning doit être en rouge, même si jour de fermeture
+	- Corrections petits bugs planning
+	- Refactorisation du planning, bien plus clair maintenant, et plus facile à adapter
+
+-------
+09/08/2022 (EP) v0.8.3
+	- Ajout du filtre familles "contrats temporaires (actifs)"
+	- quelques simplifications, refactorisations pour éviter la redondance...
+
+-------
+09/08/2022 (EP) v0.8.2
+	- Pagination avec 100, 200, et 300 lignes par page
+	(T) (modif fichier webroot/bootstrap_template/vendors/simple-datatables/simple-datatables.js)
+
+-------
+07/07/2022 (EP) v0.8.1
+	- Gestion des SOLs et Chq CA "à donner" et "utilisés" + solde initial (arriéré)
+	- 	(pour l'instant seulement sur la fiche famille, pas encore sur la permanence)
+	- Lien pratique de Famille/visite vers la permanenence contenant cette visite
+
+-------
+24/06/2022 : FIN DU STAGE LT
+
+-------
+17/06/2022 : MISE EN PRODUCTION - 3 premières permanences gérées avec le logiciel (& formation des bénévoles)
+	- Vendredi bleu 17/6/22
+	- Samedi orange 18/6/22
+	- Mardi vert 21/6/22
+
+-------
+25/05/22 (P'tit Louis) v0.6.b
+	- Accès et génération du planning des permanences
+	- Configuration des dates de fermetures (congés)
+	- Voir une liste de permanences
+		- Familles attendues et reportées
+		- Montant si date ajourd'hui ou passée
+
+-------
+17/05/2022 (P'tit Louis) v0.5.c
+	- Il est désormais possible de reporter la visite d'une famille selon certaines conditions
+	- Ajout des Logs aux Contrats et aux Familles
+	- Nouvelle liste par permanence
+	- Certaines informations sont cachées si l'on ne dispose pas du rôle admin
+	- Contrats temporaire
+	- Autres ajouts mineurs
+
+-------
+03/05/2022 (P'tit Louis) v0.5
+	- Un bénévole peu avoir plusieurs rôles
+	- Il peut aussi modifier sa fiche mais avec des champs désactivés.
+
+-------
+03/05/2022 (EP) v0.4
+	- Gestion des bénévoles ok
+	- Logs
+	- tests CRUD bénévoles
+
+-------
+15/04/2022 (EP) v0.4a
+	- Upgrade dépendances :
+		- BS 5 avec template voler
+		- BS-UI 3 (use BS4) => 4 (use BS5)
+	- updated test_data.sql pour ajouter des users (bénévoles, 1 par role, utile pour tester les autorisations)
+
+-------
+13/04/2022 (LT & EP) v0.3.0
+	- Upgrade dépendances :
+		- CakePhp 4.2.10 => 4.3
+		- composer.phar 2.1.14 => 2.3.5
+	- Update dates formulaire Bénévoles
+	- Update BD
+	- Update script install/install.sh
+
+-------
+04/04 à 24/06/2022 : STAGE IUT2 Informatique Blagnac (12 semaines)
+	- stagiaire : Louis Tenailleau (LT) 
+	- encadrant : Etienne Pallier (EP)
+
+-------
+02/12/2021 (EP) v0.2.0
+	- Reinstallation de Bootstrap-UI (pour bugfix de l'ihm qui ne répondait plus)
+	- Amélioration du script ./UPDATE => mise à jour auto des plugins (si nécessaire) via composer install/update
+	- Amelioration du script ./VERSION
+	- Ajout de commentaires
+	- Update des composants :
+		- composer.phar
+		- bootstrap-ui
+		- cakephp
+		- ... 
+
+-------
+10/12/2020 (EP) v0.1.0 
+	- Initialisation du projet sur gitlab

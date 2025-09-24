@@ -1,0 +1,85 @@
+#!/usr/bin/env bash
+
+#cd ../
+
+echo
+echo "**************************************"
+echo "Version de l'Application:"
+echo "**************************************"
+grep Application templates/layout/bootstrap_template.php
+echo "(dans le fichier templates/layout/bootstrap_template.php)"
+#grep "^Version:" README.md
+#grep "^Date:" README.md
+#echo "Le numero de version se trouve dans le fichier README.md (sous la ligne 'VERSION ACTUELLE')"
+#echo "(il est aussi automatiquement recopié dans src/Template/Layout/default.ctp)"
+
+
+echo
+echo
+echo "**************************************"
+echo "Version du framework CakePhp utilisé:"
+echo "**************************************"
+bin/cake version
+# echo "Statut actuel des migrations:"
+#bin/cake migrations status
+
+
+echo
+echo
+echo "**************************************"
+echo "Version de Bootstrap et du plugin Boostrap-UI utilisés:"
+echo "**************************************"
+grep "Bootstrap v"  webroot/bootstrap_u_i/css/bootstrap.css
+#grep bootstrap-ui composer.json
+#grep 'bootstrap-ui":' composer.lock
+version=$(./composer.phar show -- friendsofcake/bootstrap-ui | grep version)
+echo "Bootstrap-ui $version"
+
+echo
+echo
+echo "**************************************"
+echo "Version du plugin DebugKit utilisés:"
+echo "**************************************"
+#grep debug_kit composer.json
+./composer.phar show -- cakephp/debug_kit | grep version
+
+echo
+echo
+echo "**************************************"
+echo "Version des composants LAMP utilisés:"
+echo "**************************************"
+
+echo
+echo "- Linux (OS):"
+uname -a
+
+echo
+echo "- Apache (httpd):"
+httpd -v
+
+echo
+echo "- Mysql (SGBD):"
+mysql -V
+
+echo
+echo "- Php:"
+php -v
+
+echo
+echo
+echo "**************************************"
+echo "Version des autres composants utilisés:"
+echo "**************************************"
+
+echo
+echo "- Phpunit (exécution des tests):"
+vendor/bin/phpunit --version || vendor/phpunit/phpunit/phpunit --version
+
+echo
+echo "- Php Composer (gestion des dépendances Php):"
+php composer.phar --version
+
+echo
+
+# On en profite pour nettoyer le cache, ca peut pas faire de mal
+#sudo rm -rf tmp/cache/*

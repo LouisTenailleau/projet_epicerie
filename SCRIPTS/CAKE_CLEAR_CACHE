@@ -1,0 +1,2 @@
+#cd ../
+sudo rm tmp/cache/models/*

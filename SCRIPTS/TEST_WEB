@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+
+#cd ../
+
+echo
+echo "CONNECTEZ-VOUS MAINTENANT A http://localhost:8765"
+echo
+echo
+
+bin/cake server -p 8765
+
+# On remet en accès pour tous les repertoires tmp et logs (pour que Apache puisse toujours écrire dedans) :
+#chmod -R 777 ./tmp/
+#chmod -R 777 ./logs/
