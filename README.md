@@ -1,9 +1,14 @@
-# Documentation
+# Description
 
-- Documentation technique : https://tinyurl.com/mt31-epicerie-doc
+Le projet Épicerie est une application de gestion d'épicerie en ligne, initialement développée par Steven7777 sur GitLab. Ce dépôt GitHub représente la version améliorée et maintenue que j'ai développée durant mon stage de 2e année à l'IUT de Blagnac (satge de 3 mois).
 
-- Gestion projet Kanban : https://trello.com/b/yFx1Dnp3/mt31-epicerie
+## Fonctionnalités
 
+- Gérer les bénéficiaires du pôle épicerie
+- Gestion des utilisateurs / bénévoles (inscription, connexion, profil)
+- Gérer les visites des bénéficiares à l'épicerie
+- Gestion de leur panier d'achats
+- Gérer les plannings des ouvertures de l'épicerie
 
 ## Installation
 
@@ -94,5 +99,14 @@ Other environment agnostic settings can be changed in `config/app.php`.
 The app skeleton uses [Milligram](https://milligram.io/) (v1.3) minimalist CSS
 framework by default. You can, however, replace it with any other library or
 custom styles.
+
+# Contributeurs
+
+Steven7777 – Auteur original du projet sur GitLab
+Louis Tenailleau – Développement et maintenance dans le cadre du stage
+
+# Licence
+
+Ce projet est sous licence AGPL-3.0.
 
 
