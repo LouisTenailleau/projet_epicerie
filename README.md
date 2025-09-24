@@ -1,6 +1,6 @@
 # Description
 
-Le projet Épicerie est une application de gestion d'épicerie en ligne, initialement développée par Steven7777 sur GitLab. Ce dépôt GitHub représente la version améliorée et maintenue que j'ai développée durant mon stage de 2e année à l'IUT de Blagnac (satge de 3 mois).
+Le projet Épicerie est une application de gestion d'épicerie en ligne, initialement développée par Steven7777 sur GitLab. Ce dépôt GitHub représente la version améliorée et maintenue que j'ai développée durant mon stage de 2e année à l'IUT de Blagnac (stage de 3 mois).
 
 ## Fonctionnalités
 
